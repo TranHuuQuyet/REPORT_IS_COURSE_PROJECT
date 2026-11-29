@@ -14,7 +14,7 @@ In 1977, Ron Rivest, Adi Shamir, and Leonard Adleman at MIT realized this concep
 \section{Underlying Mathematical Foundations and Operating Principles}
 The security and operational correctness of RSA rely on modular arithmetic in the ring of integers $\mathbb{Z}_n$, Euler's totient function, and the computational hardness of the Integer Factorization Problem (IFP) \cite{katzlindell}.
 
-\subsection{Euler's Totient Function $\phi(n)$}
+\subsection{Euler's Totient Function \texorpdfstring{$\phi(n)$}{phi(n)}}
 For any positive integer $n$, Euler's totient function $\phi(n)$ counts the number of integers in $\{1, \dots, n-1\}$ that are coprime to $n$:
 \begin{equation}
 \phi(n) = |\{ a \in \mathbb{Z} \mid 1 \le a < n \text{ and } \gcd(a, n) = 1 \}|
@@ -54,6 +54,7 @@ The overall operational lifecycle of the RSA cryptosystem encompasses three dist
 
 \begin{figure}[htbp]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[>=stealth,
     box/.style={rectangle, draw=blue!75!black, fill=blue!5, thick, text width=6.4cm, align=center, rounded corners=3pt, inner sep=6pt},
     keybox/.style={rectangle, draw=green!60!black, fill=green!8, thick, text width=6.4cm, align=center, rounded corners=3pt, inner sep=6pt},
@@ -87,9 +88,12 @@ The overall operational lifecycle of the RSA cryptosystem encompasses three dist
     \path [line] (keys.south west) -- node[pos=0.4, above left=0pt and 2pt] {\small Public $(e,n)$} (enc.north);
     \path [line] (keys.south east) -- node[pos=0.4, above right=0pt and 2pt] {\small Private $(d,n)$} (dec.north);
     \path [line] (enc.east) -- node[midway, above=2pt] {\small Transmit $c$} (dec.west);
-\end{tikzpicture}
+\end{tikzpicture}%
+}
 \caption{RSA Cryptosystem Workflow (Key Generation, Key Distribution, Encryption, and Decryption).}
 \label{fig:rsa_workflow}
+\vspace{4pt}
+{\footnotesize\textit{Source: Author's synthesis based on Rivest et al. \cite{rsa1978} and Stallings \cite{stallings}.}}
 \end{figure}
 
 \subsection{Key Generation}
@@ -262,9 +266,11 @@ Decryption Latency ($m = c^d \bmod n$) & 9.559 ms \\
 Roundtrip Message Integrity Check & \textbf{PASSED (100\% Exact Match)} \\
 \bottomrule
 \end{tabular}
+\par\vspace{4pt}
+{\footnotesize\textit{Source: Experimental benchmarks from the author's Python implementation (\texttt{src/run\_experiments.py}).}}
 \end{table}
 
-The experimental data highlights the characteristic asymmetric performance ratio of RSA: encryption is approximately $82 \times$ faster than decryption ($0.116$ ms vs. $9.559$ ms) due to the low Hamming weight of $e = 65537$ compared to the dense 1024-bit private exponent $d$.
+The experimental data highlights the characteristic asymmetric performance ratio of RSA: encryption is approximately $82 \times$ faster than decryption ($0.116$ ms vs. $9.559$ ms) due to the low Hamming weight of $e = 65537$ compared to the dense 1024-bit private exponent $d$. A 1024-bit modulus was benchmarked to keep pure-Python key generation under one second for demonstration; as noted in Section~2.4.1, production deployments must use at least 2048-bit moduli together with RSA-OAEP padding \cite{rfc8017}.
 
 \needspace{19\baselineskip}
 \subsection*{AI Assistance and Prompt Provenance}

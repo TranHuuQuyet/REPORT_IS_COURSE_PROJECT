@@ -4,7 +4,7 @@
 \section{Overview and Traceability Matrix}
 This project was developed iteratively inside the Antigravity IDE (Session \texttt{91d470d2} on November 23, 2026, followed by final verification in Session \texttt{6cdba895} on November 27, 2026). Rather than using isolated one-shot prompts per file, a unified baseline plan (\textbf{Step 1}) generated the initial Python modules and LaTeX chapters, followed by eight targeted review, layout, and adversarial audit turns (\textbf{Steps 2--9}).
 
-Purely explanatory Q\&A turns that did not modify project artifacts are excluded. Short in-session confirmations (such as \texttt{"ok"}) and screenshot-based layout checks are expanded with their exact in-session context. Original Vietnamese prompts and the transcribed assignment specification (\texttt{de\_bai.md}) are stored in \texttt{src/prompts/}; their faithful English equivalents are provided below for Overleaf compatibility and direct verification.
+Purely explanatory Q\&A turns that did not modify project artifacts are excluded. Short in-session confirmations (such as \texttt{"ok"}) and screenshot-based layout checks are expanded with their exact in-session context. Original Vietnamese prompts and the transcribed assignment specification (\texttt{de\_bai.md}) are stored in \texttt{src/prompts/}; their faithful English equivalents are provided in this appendix, and the component mapping is summarized in Table~\ref{tab:ai_traceability}.
 
 \begin{table}[H]
 \centering
@@ -29,6 +29,8 @@ Chapter 5 (\texttt{ch5\_evaluation.tex}) & AI-drafted from benchmarks & Steps 1,
 Cover Page, Citations, Layout & AI-formatted from template & Steps 2, 3, 5, 6, 9 & Steps 2--9 (Sec.~\ref{sec:app_session_log}) \\
 \bottomrule
 \end{tabularx}
+\vspace{4pt}
+{\footnotesize\textit{Source: Author's development and AI-assistance prompt log (\texttt{src/prompts/}).}}
 \end{table}
 
 \needspace{12\baselineskip}

@@ -56,8 +56,8 @@ The overall execution pipeline of SHA-256 consists of Message Preprocessing (Pad
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[>=stealth,
-    block/.style={rectangle, draw=blue!70!black, fill=blue!5, thick, text width=9.2cm, align=center, rounded corners=3pt, inner sep=6pt},
-    io/.style={rectangle, draw=black!70, fill=gray!12, thick, text width=7.0cm, align=center, rounded corners=3pt, inner sep=5pt},
+    block/.style={rectangle, draw=blue!70!black, fill=blue!5, thick, text width=10.2cm, align=center, rounded corners=3pt, inner sep=6pt},
+    io/.style={rectangle, draw=black!70, fill=gray!12, thick, text width=8.2cm, align=center, rounded corners=3pt, inner sep=5pt},
     line/.style={draw, -latex, thick}]
     
     \node (msg) [io] {\textbf{Arbitrary-Length Input Message} $M$ ($L$ bits)};
@@ -76,6 +76,8 @@ The overall execution pipeline of SHA-256 consists of Message Preprocessing (Pad
 \end{tikzpicture}
 \caption{SHA-256 Merkle-Damg{\aa}rd Construction and Iterative Compression Pipeline.}
 \label{fig:sha_pipeline}
+\vspace{4pt}
+{\footnotesize\textit{Source: Author's synthesis based on NIST FIPS 180-4 \cite{fips180_4}.}}
 \end{figure}
 
 \subsection{Message Preprocessing and Padding}
@@ -194,13 +196,15 @@ def sha256_compress(h_state, block):
 
     a, b, c, d, e, f, g, h = h_state
     for t in range(64):
-        t1 = (h + big_sigma1(e) + ch(e, f, g) + ROUND_CONSTANTS_K[t] + w[t]) & MASK_32
+        s1_e = big_sigma1(e)
+        t1 = (h + s1_e + ch(e, f, g) + ROUND_CONSTANTS_K[t] + w[t]) & MASK_32
         t2 = (big_sigma0(a) + maj(a, b, c)) & MASK_32
         h, g, f = g, f, e
         e = (d + t1) & MASK_32
         d, c, b = c, b, a
         a = (t1 + t2) & MASK_32
-    return [(h_state[i] + val) & MASK_32 for i, val in enumerate([a,b,c,d,e,f,g,h])]
+    state_out = [a, b, c, d, e, f, g, h]
+    return [(h_state[i] + val) & MASK_32 for i, val in enumerate(state_out)]
 \end{lstlisting}
 
 \section{Experimental Evaluation and Correctness Verification}
@@ -224,6 +228,8 @@ The implementation was verified against three official NIST FIPS 180-4 test vect
 50 KB & 414.75 ms & 120.55 KB/s \\
 \bottomrule
 \end{tabular}
+\par\vspace{4pt}
+{\footnotesize\textit{Source: Experimental benchmarks from the author's Python implementation (\texttt{src/run\_experiments.py}).}}
 \end{table}
 The experimental results demonstrate linear time complexity $\mathcal{O}(N)$ in terms of the number of 512-bit message blocks.
 

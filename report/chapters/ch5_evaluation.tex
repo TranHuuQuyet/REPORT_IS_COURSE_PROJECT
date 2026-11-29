@@ -10,8 +10,9 @@ Table \ref{tab:comparison_summary} presents a consolidated comparison of the fou
 \centering
 \caption{Consolidated Comparison of the Four Implemented Algorithms.}
 \label{tab:comparison_summary}
-\small
-\begin{tabularx}{\linewidth}{lXXXX}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}*{4}{>{\raggedright\arraybackslash}X}@{}}
 \toprule
 \textbf{Property} & \textbf{AES-128} & \textbf{RSA-1024} & \textbf{SHA-256} & \textbf{DSA-1024} \\
 \midrule
@@ -23,13 +24,15 @@ Table \ref{tab:comparison_summary} presents a consolidated comparison of the fou
 \textbf{Reversibility} & Reversible (with key) & Reversible (with key) & Irreversible (one-way) & Non-reversible \\
 \bottomrule
 \end{tabularx}
+\par\vspace{4pt}
+{\footnotesize\textit{Source: Consolidated from the author's experimental benchmarks and NIST/IETF specifications \cite{fips197,fips180_4,fips186_4,rfc8017}.}}
 \end{table}
 
 \section{Cryptographic Synergy in Real-World Protocols}
 The four algorithms implemented in this project mirror the fundamental building blocks of standard secure protocols such as Transport Layer Security (TLS 1.3):
 \begin{enumerate}
     \item \textbf{Identity Authentication (DSA / RSA):} During the TLS handshake, the server proves its authentic identity by signing the handshake transcript with its private key.
-    \item \textbf{Key Derivation and Transcript Integrity (SHA-256):} Handshake messages are continuously accumulated and hashed using SHA-256 to ensure no man-in-the-middle has tampered with cipher suite negotiation. In Section 1.1 of our project, SHA-256 played a direct role in deriving the 128-bit AES key from the student name string \texttt{"TRAN HUU QUYET"}.
+    \item \textbf{Key Derivation and Transcript Integrity (SHA-256):} Handshake messages are continuously accumulated and hashed using SHA-256 to ensure no man-in-the-middle has tampered with cipher suite negotiation. In Section 1.1 of the project specification, SHA-256 played a direct role in deriving the 128-bit AES key from the student name string \texttt{"TRAN HUU QUYET"}.
     \item \textbf{Bulk Payload Encryption (AES-128):} Once mutual authentication and key derivation are established, the high-throughput symmetric cipher AES-128 encrypts all application data streams with minimal CPU overhead.
 \end{enumerate}
 
@@ -41,6 +44,27 @@ Implementing all four cryptographic engines entirely from first principles witho
     \item \textbf{Asymmetric Asymmetry:} In RSA, public-key encryption is two orders of magnitude faster than private-key decryption due to the low Hamming weight of $e = 65537$. Conversely, in DSA, signing is faster than verification because verification requires two separate modular exponentiations.
     \item \textbf{Strict Per-Message Nonce Hygiene:} DSA demonstrates how fragile public-key systems can be if randomness is flawed: leaking or reusing a single 160-bit nonce $k$ results in immediate extraction of the long-term private key $x$.
 \end{itemize}
+
+\section{Experimental Execution Evidence}
+To provide direct visual verification of all NIST Known Answer Tests (KAT), student-specific key derivation, small worked examples, and performance benchmarks executed from first principles, the unified experimental suite (\texttt{src/run\_experiments.py}) was executed end-to-end. Figure~\ref{fig:evidence_part1} captures the terminal execution output for SHA-256 and AES-128, while Figure~\ref{fig:evidence_part2} captures the execution output for RSA-1024 and DSA-1024 along with final verification status.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth, height=0.68\textheight, keepaspectratio]{figures/terminal_output_part1_print.png}
+\caption{Terminal Execution Evidence (Part 1): SHA-256 and AES-128 Verification and Benchmarks.}
+\label{fig:evidence_part1}
+\par\vspace{4pt}
+{\footnotesize\textit{Source: Print-formatted terminal capture from executing \texttt{src/run\_experiments.py} (\texttt{evidence/terminal\_output\_part1.png}).}}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth, height=0.68\textheight, keepaspectratio]{figures/terminal_output_part2_print.png}
+\caption{Terminal Execution Evidence (Part 2): RSA-1024 and DSA-1024 Verification and Benchmarks.}
+\label{fig:evidence_part2}
+\par\vspace{4pt}
+{\footnotesize\textit{Source: Print-formatted terminal capture from executing \texttt{src/run\_experiments.py} (\texttt{evidence/terminal\_output\_part2.png}).}}
+\end{figure}
 
 \section{Concluding Remarks}
 This project successfully completed the full theoretical investigation, mathematical formalization, step-by-step worked examples, and pure Python implementations of:
@@ -57,7 +81,7 @@ All four algorithms passed 100\% of standard NIST Known Answer Tests (KAT) and e
 \begin{itemize}
     \item \textbf{AI-Assisted Scope:} Comparative Table~\ref{tab:comparison_summary}, protocol synergy analysis, implementation insights, and conclusion.
     \item \textbf{Session Steps:} Baseline in \textbf{Step 1} (\texttt{P01}--\texttt{P05}); citations in \textbf{Step 5}; SID phrasing and final benchmark sync in \textbf{Steps 7, 9}.
-    \item \textbf{Student Verification:} Cross-checked all metrics in Table~\ref{tab:comparison_summary} against \texttt{evidence/\allowbreak terminal\_output.txt}.
+    \item \textbf{Student Verification:} Cross-checked all metrics in Table~\ref{tab:comparison_summary} against \texttt{evidence/\allowbreak terminal\_output.txt} and verified the terminal captures in Figures~\ref{fig:evidence_part1} and~\ref{fig:evidence_part2}.
 \end{itemize}
 \begin{lstlisting}[style=promptstyle, caption={Compact Prompt (R-REP-05) for Chapter 5: Comparative Evaluation.}, label={lst:prompt_ch5}]
 Write the Comparative Evaluation and Conclusion chapter in English LaTeX summarizing AES-128, RSA, SHA-256, and DSA for student TRAN HUU QUYET (SID: 066206014296), including a comparative summary table from experimental measurements, real-world protocol synergy, key first-principles insights, and concluding remarks.

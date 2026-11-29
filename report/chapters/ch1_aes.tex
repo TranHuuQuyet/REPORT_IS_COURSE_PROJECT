@@ -1,4 +1,4 @@
-\chapter{Symmetric-Key Cryptography: Advanced Encryption Standard (AES-128)}
+\chapter{Symmetric-Key Cryptography: Advanced Encryption Standard \texorpdfstring{\mbox{(AES-128)}}{(AES-128)}}
 \label{ch:aes}
 
 \section{Historical Background, Development, and Design Motivation}
@@ -16,7 +16,7 @@ In October 2000, NIST selected the \emph{Rijndael} cipher, invented by Belgian c
 \section{Underlying Mathematical Foundations and Operating Principles}
 The mathematical strength and efficiency of AES derive from algebraic operations defined over the Galois Field (finite field) of order $2^8$, denoted $\text{GF}(2^8)$ or $\mathbb{F}_{2^8}$ \cite{paarpelzl}.
 
-\subsection{Finite Field $\text{GF}(2^8)$ Representation}
+\subsection{Finite Field \texorpdfstring{$\text{GF}(2^8)$}{GF(2\textasciicircum 8)} Representation}
 In AES, each byte $b = (b_7 b_6 b_5 b_4 b_3 b_2 b_1 b_0)_2$ is treated as a degree-7 polynomial with binary coefficients:
 \begin{equation}
 b(x) = \sum_{i=0}^7 b_i x^i = b_7 x^7 + b_6 x^6 + \dots + b_1 x + b_0 \quad \in \mathbb{Z}_2[x]
@@ -30,7 +30,7 @@ Multiplication is polynomial multiplication performed modulo an irreducible poly
 m(x) = x^8 + x^4 + x^3 + x + 1 \quad (\text{hexadecimal: } \texttt{0x11B})
 \end{equation}
 
-\subsection{Multiplication by $x$ (\texttt{xtime}) and Galois Inversion}
+\subsection{Multiplication by \texorpdfstring{$x$}{x} (\texttt{xtime}) and Galois Inversion}
 Multiplication of a byte $b(x)$ by $x$ (hexadecimal \texttt{0x02}) corresponds to a left-shift by 1 bit, followed by a conditional XOR reduction with \texttt{0x1B} if the high-order bit $b_7 = 1$:
 \begin{equation}
 \texttt{xtime}(b) = 
@@ -89,6 +89,8 @@ For a 128-bit key, AES executes $N_r = 10$ transformation rounds, as visually il
 \end{tikzpicture}
 \caption{AES-128 Encryption State Pipeline and Transformation Architecture.}
 \label{fig:aes_pipeline}
+\vspace{4pt}
+{\footnotesize\textit{Source: Author's synthesis based on NIST FIPS 197 \cite{fips197}.}}
 \end{figure}
 
 \subsection{Key Expansion}
@@ -238,7 +240,7 @@ which strictly matches the NIST standard output.
 
 \clearpage
 \section{Python Implementation from First Principles}
-In adherence to the project requirements, the AES-128 engine was implemented entirely in Python standard libraries without any external cryptographic modules. The S-box and inverse S-box are generated dynamically via Galois Field polynomial inversion and affine transformations. Furthermore, Section 1.1 requires deriving the student-specific 128-bit secret key from the student's full name.
+In adherence to the project requirements, the AES-128 engine was implemented entirely in Python standard libraries without any external cryptographic modules. The S-box and inverse S-box are generated dynamically via Galois Field polynomial inversion and affine transformations. Furthermore, Section 1.1 of the project specification requires deriving the student-specific 128-bit secret key from the student's full name.
 
 Listing \ref{lst:aes_core} showcases the key derivation and Galois field arithmetic:
 \begin{lstlisting}[language=Python, caption={Galois Field arithmetic and student key derivation in AES-128.}, label={lst:aes_core}]
@@ -264,11 +266,12 @@ def derive_key_from_student_name(full_name: str = "TRAN HUU QUYET"):
 \end{lstlisting}
 
 \section{Experimental Evaluation and Correctness Verification}
+\needspace{8\baselineskip}
 \subsection{Student-Specific Key Derivation Verification}
-Applying the procedure mandated in Section 1.1 for \textbf{TRAN HUU QUYET}:
+Applying the procedure mandated in Section 1.1 of the project specification for \textbf{TRAN HUU QUYET}:
 \begin{itemize}
     \item Input Name: \texttt{"TRAN HUU QUYET"}
-    \item SHA-256 Digest:\\ \small\texttt{b90d458f695d64c3aaedc61180c96c66d43bbd5c677e7d9c669820f729e771c0}
+    \item SHA-256 Digest:\\* {\small\texttt{b90d458f695d64c3aaedc61180c96c66d43bbd5c677e7d9c669820f729e771c0}}
     \item Derived AES-128 Secret Key (First 16 bytes): \texttt{b90d458f695d64c3aaedc61180c96c66}
 \end{itemize}
 
@@ -289,8 +292,10 @@ The implementation was verified against the NIST SP 800-38A standard test vector
 5 KB  & 568.54 ms & 8.79 KB/s & 1051.75 ms & 4.75 KB/s \\
 \bottomrule
 \end{tabular*}
+\par\vspace{4pt}
+{\footnotesize\textit{Source: Experimental benchmarks from the author's Python implementation (\texttt{src/run\_experiments.py}).}}
 \end{table}
-The experimental results confirm 100\% mathematical correctness and stable throughput behavior for software-implemented Galois field operations.
+The experimental results confirm 100\% mathematical correctness across all test cases. Notice that CBC decryption is approximately 2--4$\times$ slower than encryption in pure Python because \texttt{InvMixColumns} multiplies by denser constants (\texttt{0x0E, 0x0B, 0x0D, 0x09}) than \texttt{MixColumns} (\texttt{0x02, 0x03, 0x01}), and single-run measurements exhibit minor OS scheduling variance (e.g., at 2 KB). While a fixed initialization vector (IV) was used here for deterministic test reproducibility, production CBC deployments must generate an unpredictable random 16-byte IV per message and pair encryption with an authentication tag (e.g., HMAC or AES-GCM).
 
 \needspace{19\baselineskip}
 \subsection*{AI Assistance and Prompt Provenance}

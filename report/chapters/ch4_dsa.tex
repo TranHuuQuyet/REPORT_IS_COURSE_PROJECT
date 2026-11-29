@@ -77,6 +77,8 @@ The complete operational lifecycle of DSA comprises Domain Parameter and Keypair
 \end{tikzpicture}
 \caption{Digital Signature Algorithm (DSA) Signing and Verification Procedures.}
 \label{fig:dsa_flowchart}
+\vspace{4pt}
+{\footnotesize\textit{Source: Author's synthesis based on NIST FIPS 186-4 \cite{fips186_4}.}}
 \end{figure}
 
 \subsection{Domain Parameter and Key Generation}
@@ -147,7 +149,7 @@ The security of DSA depends on two hard computational problems:
     \item Discrete logarithm in the subgroup $G_q$ (vulnerable to Pollard's rho algorithm, with complexity $\mathcal{O}(\sqrt{q})$).
 \end{enumerate}
 
-\subsection{Catastrophic Failure via Nonce $k$ Leakage or Reuse}
+\subsection{Catastrophic Failure via Nonce \texorpdfstring{$k$}{k} Leakage or Reuse}
 The most infamous vulnerability in DSA stems from improper generation of the ephemeral nonce $k$.
 If the same nonce $k$ is used to sign two distinct messages $M_1$ and $M_2$, an attacker observing the resulting signatures $(r, s_1)$ and $(r, s_2)$ can trivially extract the private key $x$:
 \begin{align}
@@ -247,8 +249,13 @@ def dsa_sign(message: bytes, x: int, p, q, g):
         return r, s
 
 def dsa_verify(message: bytes, signature, y: int, p, q, g):
+    if len(signature) != 2:
+        return False
     r, s = signature
-    if not (1 < y < p) or not (0 < r < q and 0 < s < q): return False
+    if not (1 < y < p) or pow_mod(y, q, p) != 1:
+        return False
+    if not (0 < r < q and 0 < s < q):
+        return False
     z = _hash_to_int(message, q.bit_length())
     w = mod_inverse(s, q)
     u1 = (z * w) % q
@@ -275,9 +282,11 @@ Valid Signature Verification Status & \textbf{VALID (PASSED)} \\
 Tampered Document Attack Resistance & \textbf{REJECTED (PASSED)} \\
 \bottomrule
 \end{tabular}
+\par\vspace{4pt}
+{\footnotesize\textit{Source: Experimental benchmarks from the author's Python implementation (\texttt{src/run\_experiments.py}).}}
 \end{table}
 
-The verification time ($4.727$ ms) is approximately $1.79 \times$ longer than the signing time ($2.641$ ms) due to the necessity of evaluating two modular exponentiations ($g^{u_1}$ and $y^{u_2}$) during verification.
+The verification time ($4.727$ ms) is approximately $1.79 \times$ longer than the signing time ($2.641$ ms) due to the necessity of evaluating two modular exponentiations ($g^{u_1}$ and $y^{u_2}$) during verification. Note that $(L, N) = (1024, 160)$ parameters were used for pedagogical benchmarking; production systems following FIPS 186-4 require $(2048, 256)$ (or ECDSA) alongside deterministic nonce generation per RFC 6979 \cite{rfc6979}.
 
 \needspace{19\baselineskip}
 \subsection*{AI Assistance and Prompt Provenance}
