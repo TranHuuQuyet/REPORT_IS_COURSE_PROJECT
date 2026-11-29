@@ -4,13 +4,17 @@ Author: TRAN HUU QUYET (SID: 066206014296)
 """
 
 from typing import Tuple
-from math_utils import egcd, mod_inverse, pow_mod, generate_prime
+
+try:
+    from .math_utils import egcd, mod_inverse, pow_mod, generate_prime
+except ImportError:
+    from math_utils import egcd, mod_inverse, pow_mod, generate_prime
 
 
 def generate_rsa_keypair(bits: int = 1024, e: int = 65537) -> Tuple[Tuple[int, int], Tuple[int, int], Tuple[int, int]]:
     """
     Generate RSA public key (e, n) and private key (d, n).
-    Guarantees exact bit length for modulus n.
+    Guarantees exact bit length for modulus n and 1 < e < phi(n).
     Returns: ((e, n), (d, n), (p, q))
     """
     if bits < 8:
@@ -18,6 +22,9 @@ def generate_rsa_keypair(bits: int = 1024, e: int = 65537) -> Tuple[Tuple[int, i
     if e < 3 or e % 2 == 0:
         raise ValueError("Public exponent e must be an odd integer >= 3")
     half_bits = bits // 2
+    min_phi = ((1 << (half_bits - 1)) - 1) * ((1 << (half_bits - 1)) - 1)
+    if e >= min_phi and bits <= 32:
+        raise ValueError("RSA modulus bit length is too small for the chosen public exponent e")
     while True:
         p = generate_prime(half_bits)
         q = generate_prime(half_bits)
@@ -27,6 +34,8 @@ def generate_rsa_keypair(bits: int = 1024, e: int = 65537) -> Tuple[Tuple[int, i
             if n.bit_length() != bits:
                 continue
             phi = (p - 1) * (q - 1)
+            if e >= phi:
+                continue
             g, _, _ = egcd(e, phi)
             if g == 1:
                 d = mod_inverse(e, phi)
@@ -61,12 +70,12 @@ def decrypt_string(ciphertext_int: int, priv_key: Tuple[int, int]) -> str:
     m = rsa_decrypt(ciphertext_int, priv_key)
     byte_len = (m.bit_length() + 7) // 8
     data_bytes = m.to_bytes(byte_len, "big")
-    return data_bytes.decode("utf-8", errors="replace")
+    return data_bytes.decode("utf-8")
 
 
 def small_worked_example():
     """
-    Small worked example for Section 1.6:
+    Small worked example for Chapter 2 (Section 2.6):
     Let p = 61, q = 53
     """
     p, q = 61, 53

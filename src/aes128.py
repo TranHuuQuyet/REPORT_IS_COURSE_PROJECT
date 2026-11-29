@@ -4,19 +4,28 @@ Author: TRAN HUU QUYET (SID: 066206014296)
 Following NIST FIPS 197 standard.
 """
 
+import secrets
 from typing import List, Tuple
-from sha256 import sha256
+
+try:
+    from .sha256 import sha256
+except ImportError:
+    from sha256 import sha256
 
 
 # --- Galois Field GF(2^8) Arithmetic ---
 
 def xtime(b: int) -> int:
     """Multiplication by 2 in GF(2^8) with irreducible polynomial x^8 + x^4 + x^3 + x + 1 (0x11B)."""
+    if not (0 <= b <= 0xFF):
+        raise ValueError("Byte value must satisfy 0 <= b <= 255")
     return ((b << 1) ^ 0x1B) & 0xFF if (b & 0x80) else (b << 1) & 0xFF
 
 
 def gf_multiply(a: int, b: int) -> int:
     """Multiplication of two elements in GF(2^8)."""
+    if not (0 <= a <= 0xFF and 0 <= b <= 0xFF):
+        raise ValueError("Operands must satisfy 0 <= a, b <= 255")
     res = 0
     for _ in range(8):
         if b & 1:
@@ -196,6 +205,8 @@ def inv_mix_columns(state: List[List[int]]) -> List[List[int]]:
 def encrypt_block(block: bytes, round_keys: List[List[List[int]]]) -> bytes:
     if len(block) != 16:
         raise ValueError("AES block must be exactly 16 bytes")
+    if len(round_keys) != 11:
+        raise ValueError("AES-128 requires exactly 11 round keys")
     state = bytes_to_state(block)
     state = add_round_key(state, round_keys[0])
 
@@ -215,6 +226,8 @@ def encrypt_block(block: bytes, round_keys: List[List[List[int]]]) -> bytes:
 def decrypt_block(block: bytes, round_keys: List[List[List[int]]]) -> bytes:
     if len(block) != 16:
         raise ValueError("AES block must be exactly 16 bytes")
+    if len(round_keys) != 11:
+        raise ValueError("AES-128 requires exactly 11 round keys")
     state = bytes_to_state(block)
     state = add_round_key(state, round_keys[10])
 
@@ -240,13 +253,16 @@ def pkcs7_pad(data: bytes, block_size: int = 16) -> bytes:
     return data + bytes([pad_len] * pad_len)
 
 
-def pkcs7_unpad(data: bytes) -> bytes:
-    if not data or len(data) % 16 != 0:
+def pkcs7_unpad(data: bytes, block_size: int = 16) -> bytes:
+    if not (1 <= block_size <= 255):
+        raise ValueError("Block size must be between 1 and 255")
+    if not data or len(data) % block_size != 0:
         raise ValueError("Invalid padded block length")
     pad_len = data[-1]
-    if pad_len < 1 or pad_len > 16:
+    if pad_len < 1 or pad_len > block_size:
         raise ValueError("Invalid PKCS#7 padding byte")
-    if data[-pad_len:] != bytes([pad_len] * pad_len):
+    expected = bytes([pad_len] * pad_len)
+    if not secrets.compare_digest(data[-pad_len:], expected):
         raise ValueError("PKCS#7 padding corrupted")
     return data[:-pad_len]
 

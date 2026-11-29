@@ -43,11 +43,15 @@ ROUND_CONSTANTS_K: Tuple[int, ...] = tuple(
 
 def rotr(val: int, shift: int) -> int:
     """Rotate right 32-bit integer."""
+    if not (0 <= shift < 32):
+        raise ValueError("Rotation shift must satisfy 0 <= shift < 32")
     return ((val >> shift) | (val << (32 - shift))) & MASK_32
 
 
 def shr(val: int, shift: int) -> int:
     """Shift right 32-bit integer."""
+    if not (0 <= shift < 32):
+        raise ValueError("Logical shift must satisfy 0 <= shift < 32")
     return (val >> shift) & MASK_32
 
 
@@ -98,6 +102,10 @@ def pad_message(data: bytes) -> bytes:
 
 def sha256_compress(h_state: List[int], block: bytes) -> List[int]:
     """Compress a single 64-byte block into the hash state."""
+    if len(h_state) != 8:
+        raise ValueError("Hash state must contain exactly 8 32-bit words")
+    if len(block) != 64:
+        raise ValueError("SHA-256 compression block must be exactly 64 bytes")
     # Step 1: Prepare the 64-word message schedule
     w = [0] * 64
     for t in range(16):

@@ -63,6 +63,8 @@ def is_prime_miller_rabin(n: int, rounds: int = 40) -> bool:
     Performs 'rounds' independent witness tests using cryptographically secure random bases.
     Error probability <= 4^(-rounds) <= 4^(-40) < 10^(-24).
     """
+    if rounds < 1:
+        raise ValueError("Miller-Rabin rounds must be at least 1")
     if n < 2:
         return False
     if n in (2, 3):

@@ -6,8 +6,13 @@ Following NIST FIPS 186-4 standard.
 
 import secrets
 from typing import Tuple, Dict, Any
-from math_utils import mod_inverse, pow_mod
-from sha256 import sha256
+
+try:
+    from .math_utils import mod_inverse, pow_mod
+    from .sha256 import sha256
+except ImportError:
+    from math_utils import mod_inverse, pow_mod
+    from sha256 import sha256
 
 
 # Standard NIST FIPS 186-4 verified domain parameters (L=1024, N=160)
@@ -66,6 +71,8 @@ def dsa_sign(
     """
     Generate DSA signature (r, s) for a message.
     """
+    if p <= 2 or q <= 2 or not (1 < g < p):
+        raise ValueError("Invalid DSA domain parameters")
     if not (0 < x < q):
         raise ValueError("Private key x must satisfy 0 < x < q")
     q_bits = q.bit_length()
@@ -97,14 +104,21 @@ def dsa_verify(
     """
     Verify DSA signature (r, s) against public key y and domain parameters.
     """
+    if len(signature) != 2:
+        return False
     r, s = signature
-    if not (1 < y < p) or not (0 < r < q and 0 < s < q):
+    if p <= 2 or q <= 2 or not (1 < g < p):
+        return False
+    if not (1 < y < p) or pow_mod(y, q, p) != 1 or not (0 < r < q and 0 < s < q):
         return False
 
     q_bits = q.bit_length()
     z = _hash_to_int(message, q_bits)
 
-    w = mod_inverse(s, q)
+    try:
+        w = mod_inverse(s, q)
+    except ValueError:
+        return False
     u1 = (z * w) % q
     u2 = (r * w) % q
 
@@ -118,7 +132,7 @@ def dsa_verify(
 
 def small_worked_example() -> Dict[str, Any]:
     """
-    Small worked example for Section 1.6:
+    Small worked example for Chapter 4 (Section 4.6):
     Let p = 59, q = 29 (note: 29 | (59 - 1) = 58)
     g = 3^((59-1)/29) mod 59 = 3^2 mod 59 = 9
     """
