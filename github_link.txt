@@ -1,0 +1,25 @@
+INFORMATION SECURITY COURSE PROJECT - SUBMISSION REPOSITORY LINK
+================================================================================
+Student Name : TRAN HUU QUYET
+Student ID   : 066206014296
+Course       : Information Security (Course Class ID: 012012303303)
+Instructor   : Dr. Tran The Vinh
+
+GitHub Repository:
+https://github.com/TranHuuQuyet/REPORT_IS_COURSE_PROJECT
+
+Included Contents in Repository:
+1. src/
+   - Pure Python implementations from first principles (no external crypto libs):
+     math_utils.py, sha256.py, aes128.py, rsa.py, dsa.py, run_experiments.py, __init__.py
+   - Assignment specification & reproducible prompt logs: src/prompts/
+
+2. evidence/
+   - Full experimental execution log: evidence/terminal_output.txt
+   - Terminal execution screenshots: evidence/terminal_output_part1.png,
+     evidence/terminal_output_part2.png
+
+3. report/ (and report.zip)
+   - Complete Overleaf-ready LaTeX source (main.tex, references.bib,
+     chapters/, figures/)
+================================================================================
